@@ -3,13 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Smart Waste Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: bins
+    description: Smart dustbin operations
+  - name: drivers
+    description: Driver management
+  - name: trucks
+    description: Truck management
+  - name: complaints
+    description: Citizen complaints
+  - name: alerts
+    description: System alerts
+  - name: iot
+    description: IoT device data ingestion
+  - name: analytics
+    description: Dashboard analytics
 paths:
   /healthz:
     get:
@@ -24,6 +38,582 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── BINS ────────────────────────────────────────────────────────────────────
+  /bins:
+    get:
+      operationId: listBins
+      tags: [bins]
+      summary: List all bins
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [empty, half, full, overflow]
+        - name: driverId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: lat
+          in: query
+          required: false
+          schema:
+            type: ["number", "null"]
+        - name: lng
+          in: query
+          required: false
+          schema:
+            type: ["number", "null"]
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: ["number", "null"]
+      responses:
+        "200":
+          description: List of bins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bin"
+    post:
+      operationId: createBin
+      tags: [bins]
+      summary: Create a new bin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBinBody"
+      responses:
+        "201":
+          description: Created bin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+
+  /bins/{id}:
+    get:
+      operationId: getBin
+      tags: [bins]
+      summary: Get a bin by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bin details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBin
+      tags: [bins]
+      summary: Update a bin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBinBody"
+      responses:
+        "200":
+          description: Updated bin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteBin
+      tags: [bins]
+      summary: Delete a bin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /bins/{id}/collect:
+    post:
+      operationId: collectBin
+      tags: [bins]
+      summary: Mark bin as collected (driver action)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollectBinBody"
+      responses:
+        "200":
+          description: Updated bin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+
+  # ─── DRIVERS ─────────────────────────────────────────────────────────────────
+  /drivers:
+    get:
+      operationId: listDrivers
+      tags: [drivers]
+      summary: List all drivers
+      responses:
+        "200":
+          description: List of drivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Driver"
+    post:
+      operationId: createDriver
+      tags: [drivers]
+      summary: Create a new driver
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDriverBody"
+      responses:
+        "201":
+          description: Created driver
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+
+  /drivers/{id}:
+    get:
+      operationId: getDriver
+      tags: [drivers]
+      summary: Get driver by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Driver details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDriver
+      tags: [drivers]
+      summary: Update driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDriverBody"
+      responses:
+        "200":
+          description: Updated driver
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+    delete:
+      operationId: deleteDriver
+      tags: [drivers]
+      summary: Delete driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /drivers/{id}/location:
+    patch:
+      operationId: updateDriverLocation
+      tags: [drivers]
+      summary: Update driver GPS location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLocationBody"
+      responses:
+        "200":
+          description: Updated driver
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Driver"
+
+  /drivers/{id}/bins:
+    get:
+      operationId: getDriverBins
+      tags: [drivers]
+      summary: Get bins assigned to a driver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Driver's assigned bins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bin"
+
+  # ─── TRUCKS ──────────────────────────────────────────────────────────────────
+  /trucks:
+    get:
+      operationId: listTrucks
+      tags: [trucks]
+      summary: List all trucks
+      responses:
+        "200":
+          description: List of trucks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Truck"
+    post:
+      operationId: createTruck
+      tags: [trucks]
+      summary: Create a new truck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTruckBody"
+      responses:
+        "201":
+          description: Created truck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Truck"
+
+  /trucks/{id}:
+    get:
+      operationId: getTruck
+      tags: [trucks]
+      summary: Get truck by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Truck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Truck"
+    patch:
+      operationId: updateTruck
+      tags: [trucks]
+      summary: Update truck
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTruckBody"
+      responses:
+        "200":
+          description: Updated truck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Truck"
+    delete:
+      operationId: deleteTruck
+      tags: [trucks]
+      summary: Delete truck
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── COMPLAINTS ──────────────────────────────────────────────────────────────
+  /complaints:
+    get:
+      operationId: listComplaints
+      tags: [complaints]
+      summary: List complaints
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, in_progress, resolved]
+        - name: binId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of complaints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Complaint"
+    post:
+      operationId: createComplaint
+      tags: [complaints]
+      summary: Submit a complaint (citizen)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateComplaintBody"
+      responses:
+        "201":
+          description: Created complaint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  /complaints/{id}:
+    get:
+      operationId: getComplaint
+      tags: [complaints]
+      summary: Get complaint by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Complaint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+    patch:
+      operationId: updateComplaint
+      tags: [complaints]
+      summary: Update complaint status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateComplaintBody"
+      responses:
+        "200":
+          description: Updated complaint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  # ─── ALERTS ──────────────────────────────────────────────────────────────────
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List alerts
+      parameters:
+        - name: resolved
+          in: query
+          required: false
+          schema:
+            type: ["boolean", "null"]
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}/resolve:
+    post:
+      operationId: resolveAlert
+      tags: [alerts]
+      summary: Mark alert as resolved
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resolved alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  # ─── IOT ─────────────────────────────────────────────────────────────────────
+  /iot/data:
+    post:
+      operationId: submitIotData
+      tags: [iot]
+      summary: ESP32 posts sensor data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IotDataBody"
+      responses:
+        "200":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IotDataResponse"
+
+  # ─── ANALYTICS ───────────────────────────────────────────────────────────────
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: Dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  /analytics/bins-by-status:
+    get:
+      operationId: getBinsByStatus
+      tags: [analytics]
+      summary: Bin count grouped by status
+      responses:
+        "200":
+          description: Bins by status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatusCount"
+
+  /analytics/recent-collections:
+    get:
+      operationId: getRecentCollections
+      tags: [analytics]
+      summary: Recent bin collection events
+      responses:
+        "200":
+          description: Recent collections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CollectionEvent"
+
+  /analytics/heatmap:
+    get:
+      operationId: getHeatmapData
+      tags: [analytics]
+      summary: Heatmap data points for waste accumulation
+      responses:
+        "200":
+          description: Heatmap points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeatmapPoint"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +624,471 @@ components:
       required:
         - status
 
+    Bin:
+      type: object
+      properties:
+        id:
+          type: integer
+        deviceId:
+          type: string
+        location:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        fillLevel:
+          type: integer
+          description: Fill level 0-100 percent
+        status:
+          type: string
+          enum: [empty, half, full, overflow]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        driverId:
+          type: ["integer", "null"]
+        lastCollectedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - deviceId
+        - location
+        - lat
+        - lng
+        - fillLevel
+        - status
+        - priority
+        - driverId
+        - lastCollectedAt
+        - createdAt
+        - updatedAt
+
+    CreateBinBody:
+      type: object
+      properties:
+        deviceId:
+          type: string
+        location:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        fillLevel:
+          type: integer
+          default: 0
+        status:
+          type: string
+          enum: [empty, half, full, overflow]
+          default: empty
+        priority:
+          type: string
+          enum: [low, medium, high]
+          default: low
+        driverId:
+          type: ["integer", "null"]
+      required:
+        - deviceId
+        - location
+        - lat
+        - lng
+
+    UpdateBinBody:
+      type: object
+      properties:
+        location:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        fillLevel:
+          type: integer
+        status:
+          type: string
+          enum: [empty, half, full, overflow]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        driverId:
+          type: ["integer", "null"]
+
+    CollectBinBody:
+      type: object
+      properties:
+        driverId:
+          type: integer
+      required:
+        - driverId
+
+    Driver:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        licenseNumber:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, on_route]
+        lat:
+          type: ["number", "null"]
+        lng:
+          type: ["number", "null"]
+        truckId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - licenseNumber
+        - status
+        - lat
+        - lng
+        - truckId
+        - createdAt
+        - updatedAt
+
+    CreateDriverBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        licenseNumber:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, on_route]
+          default: active
+        truckId:
+          type: ["integer", "null"]
+      required:
+        - name
+        - email
+        - phone
+        - licenseNumber
+
+    UpdateDriverBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        licenseNumber:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, on_route]
+        truckId:
+          type: ["integer", "null"]
+
+    UpdateLocationBody:
+      type: object
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+      required:
+        - lat
+        - lng
+
+    Truck:
+      type: object
+      properties:
+        id:
+          type: integer
+        plateNumber:
+          type: string
+        model:
+          type: string
+        capacity:
+          type: integer
+        status:
+          type: string
+          enum: [available, on_route, maintenance]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - plateNumber
+        - model
+        - capacity
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateTruckBody:
+      type: object
+      properties:
+        plateNumber:
+          type: string
+        model:
+          type: string
+        capacity:
+          type: integer
+          default: 1000
+        status:
+          type: string
+          enum: [available, on_route, maintenance]
+          default: available
+      required:
+        - plateNumber
+        - model
+
+    UpdateTruckBody:
+      type: object
+      properties:
+        plateNumber:
+          type: string
+        model:
+          type: string
+        capacity:
+          type: integer
+        status:
+          type: string
+          enum: [available, on_route, maintenance]
+
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: integer
+        binId:
+          type: ["integer", "null"]
+        citizenName:
+          type: string
+        citizenEmail:
+          type: string
+        type:
+          type: string
+          enum: [overflow, missed_pickup, damaged_bin, bad_smell, other]
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, in_progress, resolved]
+        imageUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - binId
+        - citizenName
+        - citizenEmail
+        - type
+        - description
+        - status
+        - imageUrl
+        - createdAt
+        - updatedAt
+
+    CreateComplaintBody:
+      type: object
+      properties:
+        binId:
+          type: ["integer", "null"]
+        citizenName:
+          type: string
+        citizenEmail:
+          type: string
+        type:
+          type: string
+          enum: [overflow, missed_pickup, damaged_bin, bad_smell, other]
+        description:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+      required:
+        - citizenName
+        - citizenEmail
+        - type
+        - description
+
+    UpdateComplaintBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, in_progress, resolved]
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        binId:
+          type: integer
+        type:
+          type: string
+          enum: [bin_full, bin_overflow, sensor_offline, missed_pickup]
+        message:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        resolved:
+          type: boolean
+        resolvedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - binId
+        - type
+        - message
+        - priority
+        - resolved
+        - resolvedAt
+        - createdAt
+
+    IotDataBody:
+      type: object
+      properties:
+        deviceId:
+          type: string
+        fillLevel:
+          type: integer
+          description: 0-100 percent
+        batteryLevel:
+          type: ["integer", "null"]
+        temperature:
+          type: ["number", "null"]
+        timestamp:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - deviceId
+        - fillLevel
+
+    IotDataResponse:
+      type: object
+      properties:
+        binId:
+          type: integer
+        status:
+          type: string
+        alertTriggered:
+          type: boolean
+        message:
+          type: string
+      required:
+        - binId
+        - status
+        - alertTriggered
+        - message
+
+    AnalyticsSummary:
+      type: object
+      properties:
+        totalBins:
+          type: integer
+        fullBins:
+          type: integer
+        overflowBins:
+          type: integer
+        totalDrivers:
+          type: integer
+        activeDrivers:
+          type: integer
+        totalTrucks:
+          type: integer
+        openComplaints:
+          type: integer
+        unresolvedAlerts:
+          type: integer
+        pendingPickups:
+          type: integer
+      required:
+        - totalBins
+        - fullBins
+        - overflowBins
+        - totalDrivers
+        - activeDrivers
+        - totalTrucks
+        - openComplaints
+        - unresolvedAlerts
+        - pendingPickups
+
+    StatusCount:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+        - status
+        - count
+
+    CollectionEvent:
+      type: object
+      properties:
+        binId:
+          type: integer
+        location:
+          type: string
+        driverName:
+          type: string
+        collectedAt:
+          type: string
+          format: date-time
+      required:
+        - binId
+        - location
+        - driverName
+        - collectedAt
+
+    HeatmapPoint:
+      type: object
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        weight:
+          type: number
+      required:
+        - lat
+        - lng
+        - weight

@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "ZWQmlUlbSH3QYjYEo06RN"
+uri = "file://artifacts/driver-app/assets/images/icon.png"
+type = "image"
+title = "Waste truck driver app icon"

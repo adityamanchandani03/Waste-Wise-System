@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/citizen/"
+title = "Citizen App"
+version = "1.0.0"
+id = "artifacts/citizen-app"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/citizen/" ]
+localPort = 18158
+
+[services.development]
+run = "pnpm --filter @workspace/citizen-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/citizen-app", "run", "build" ]
+publicDir = "artifacts/citizen-app/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18158"
+BASE_PATH = "/citizen/"
